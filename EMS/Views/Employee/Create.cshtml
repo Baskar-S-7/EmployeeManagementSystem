@@ -1,0 +1,119 @@
+@model EmployeeManagement.Models.Employee
+@{
+    bool isEdit = Model.EmployeeId > 0;
+    ViewBag.Title = isEdit ? "Edit Employee" : "Add Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var departments = ViewBag.Departments as List<string> ?? new List<string>();
+}
+
+@using (Html.BeginForm(isEdit ? "Edit" : "Create", "Employee", FormMethod.Post, new { @class = "needs-validation" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.EmployeeId)
+
+    <div class="card">
+        <div class="card-header">
+            <i class="fas @(isEdit ? "fa-user-edit" : "fa-user-plus") mr-2 text-primary"></i>
+            @(isEdit ? $"Edit — {Model.FirstName} {Model.LastName}" : "New Employee")
+        </div>
+        <div class="card-body">
+
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-danger py-2" })
+
+            <!-- Row 1: Code + FirstName + LastName -->
+            <div class="form-row mb-3">
+                <div class="col-md-3">
+                    @Html.LabelFor(m => m.EmployeeCode)
+                    @Html.TextBoxFor(m => m.EmployeeCode, new { @class = "form-control", placeholder = "EMP001" })
+                    @Html.ValidationMessageFor(m => m.EmployeeCode, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.FirstName)
+                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "First name" })
+                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-5">
+                    @Html.LabelFor(m => m.LastName)
+                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Last name" })
+                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            <!-- Row 2: Email + Phone -->
+            <div class="form-row mb-3">
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.Email)
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "email@company.com", type = "email" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.PhoneNumber)
+                    @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = "10-digit mobile number" })
+                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            <!-- Row 3: Department + Designation -->
+            <div class="form-row mb-3">
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.Department)
+                    @Html.DropDownListFor(m => m.Department,
+                        new SelectList(departments, Model.Department),
+                        "-- Select Department --",
+                        new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.Department, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-6">
+                    @Html.LabelFor(m => m.Designation)
+                    @Html.TextBoxFor(m => m.Designation, new { @class = "form-control", placeholder = "e.g. Software Developer" })
+                    @Html.ValidationMessageFor(m => m.Designation, "", new { @class = "text-danger small" })
+                </div>
+            </div>
+
+            <!-- Row 4: DOJ + Salary + Status -->
+            <div class="form-row mb-3">
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.DateOfJoining)
+                    @Html.TextBoxFor(m => m.DateOfJoining, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                    @Html.ValidationMessageFor(m => m.DateOfJoining, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.Salary)
+                    <div class="input-group">
+                        <div class="input-group-prepend"><span class="input-group-text">₹</span></div>
+                        @Html.TextBoxFor(m => m.Salary, new { @class = "form-control", placeholder = "0.00", type = "number", min = "1000", step = "100" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Salary, "", new { @class = "text-danger small" })
+                </div>
+                <div class="col-md-4">
+                    <label>Status</label>
+                    <div class="form-control d-flex align-items-center" style="background:#f8f9fa">
+                        @Html.CheckBoxFor(m => m.IsActive, new { @class = "mr-2", id = "IsActive" })
+                        <label for="IsActive" class="mb-0 font-weight-normal">Active Employee</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 5: Remarks -->
+            <div class="form-group">
+                @Html.LabelFor(m => m.Remarks)
+                @Html.TextAreaFor(m => m.Remarks, 2, 0, new { @class = "form-control", placeholder = "Optional notes about this employee..." })
+                @Html.ValidationMessageFor(m => m.Remarks, "", new { @class = "text-danger small" })
+            </div>
+
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left mr-1"></i>Back to List
+            </a>
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="fas @(isEdit ? "fa-save" : "fa-plus") mr-1"></i>
+                @(isEdit ? "Save Changes" : "Add Employee")
+            </button>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @System.Web.Mvc.Html.ScriptExtensions.ValidationScripts(Html)
+}

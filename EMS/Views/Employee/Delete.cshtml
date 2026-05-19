@@ -1,0 +1,39 @@
+@model EmployeeManagement.Models.Employee
+@{
+    ViewBag.Title = "Deactivate Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header text-danger">
+                <i class="fas fa-exclamation-triangle mr-2"></i>Confirm Deactivation
+            </div>
+            <div class="card-body text-center py-4">
+                <div style="width:64px;height:64px;background:#fde8e6;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
+                    <i class="fas fa-user-times text-danger" style="font-size:26px"></i>
+                </div>
+                <h5>@Model.FirstName @Model.LastName</h5>
+                <p class="text-muted mb-1"><code>@Model.EmployeeCode</code> &nbsp;·&nbsp; @Model.Department</p>
+                <p class="text-muted small mb-4">@Model.Designation</p>
+                <div class="alert alert-warning text-left py-2">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    This is a <strong>soft delete</strong> — the employee record is kept for audit purposes but marked as inactive.
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between">
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                    <i class="fas fa-times mr-1"></i>Cancel
+                </a>
+                @using (Html.BeginForm("Delete", "Employee", new { id = Model.EmployeeId }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-user-times mr-1"></i>Yes, Deactivate
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,8 @@
+@model EmployeeManagement.Models.Employee
+@{
+    ViewBag.Title = "Edit Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var departments = ViewBag.Departments as List<string> ?? new List<string>();
+}
+
+@Html.Partial("Create", Model)

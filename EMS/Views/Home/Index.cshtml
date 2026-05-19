@@ -1,0 +1,113 @@
+@model EmployeeManagement.Models.DashboardStats
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Stat Cards Row -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1a3c5e,#2e86c1)">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="stat-val">@(Model?.TotalEmployees ?? 0)</div>
+                <div class="stat-lbl">Total Employees</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#1e8449,#27ae60)">
+            <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+            <div>
+                <div class="stat-val">@(Model?.ActiveEmployees ?? 0)</div>
+                <div class="stat-lbl">Active Employees</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#c0392b,#e74c3c)">
+            <div class="stat-icon"><i class="fas fa-user-times"></i></div>
+            <div>
+                <div class="stat-val">@(Model?.InactiveEmployees ?? 0)</div>
+                <div class="stat-lbl">Inactive Employees</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background:linear-gradient(135deg,#7d3c98,#9b59b6)">
+            <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+            <div>
+                <div class="stat-val">@(Model?.NewJoineesThisMonth ?? 0)</div>
+                <div class="stat-lbl">New This Month</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Breakdown + Quick Actions -->
+<div class="row">
+    <div class="col-md-7 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-building mr-2 text-primary"></i>Department Headcount
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th class="text-center">Employees</th>
+                            <th>Distribution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model?.DepartmentWise != null && Model.DepartmentWise.Count > 0)
+                        {
+                            int maxCount = Model.DepartmentWise[0].Count;
+                            foreach (var dept in Model.DepartmentWise)
+                            {
+                                int pct = maxCount > 0 ? (int)((double)dept.Count / maxCount * 100) : 0;
+                                <tr>
+                                    <td><i class="fas fa-circle text-primary mr-2" style="font-size:8px"></i>@dept.Department</td>
+                                    <td class="text-center"><strong>@dept.Count</strong></td>
+                                    <td style="width:180px">
+                                        <div class="progress" style="height:7px;border-radius:4px">
+                                            <div class="progress-bar" style="width:@pct%;background:#2e86c1"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-4">No data available</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5 mb-4">
+        <div class="card mb-3">
+            <div class="card-header"><i class="fas fa-chart-line mr-2 text-success"></i>Payroll Overview</div>
+            <div class="card-body text-center">
+                <div style="font-size:32px;font-weight:700;color:#1a3c5e">
+                    ₹@String.Format("{0:N0}", Model?.AverageSalary ?? 0)
+                </div>
+                <div class="text-muted" style="font-size:13px">Average Salary (Active Employees)</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><i class="fas fa-bolt mr-2 text-warning"></i>Quick Actions</div>
+            <div class="card-body">
+                <a href="@Url.Action("Create","Employee")" class="btn btn-primary btn-block mb-2">
+                    <i class="fas fa-user-plus mr-2"></i>Add New Employee
+                </a>
+                <a href="@Url.Action("Index","Employee")" class="btn btn-outline-secondary btn-block">
+                    <i class="fas fa-list mr-2"></i>View All Employees
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
